@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Surprise</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --red: #ff4c4c;
+    --dark-red: #cc0000;
+    --light-red: #ff7f7f;
+    --white: #ffffff;
+    --yellow: #ffe066;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--light-red), var(--red));
+    font-family: 'Mulish', Arial, sans-serif;
+    color: var(--white);
+    overflow: hidden;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    padding: 40px 20px;
+    text-align: center;
+    opacity: 1;
+    transition: opacity 0.4s ease, transform 0.2s ease;
+}
+
+#robotScreen,
+#loginScreen,
+#nothingScreen,
+#somethingScreen,
+#quizScreen,
+#mainContent,
+#videoScreen,
+#letterScreen,
+#textPageScreen {
+    display: none;
+}
+
+h1 {
+    font-family: 'Righteous', cursive;
+    font-size: 32px;
+    margin: 20px 0;
+    line-height: 1.3;
+}
+
+input {
+    width: 80%;
+    padding: 12px;
+    border-radius: 25px;
+    border: none;
+    margin-top: 15px;
+    text-align: center;
+    font-size: 16px;
+    font-family: 'Mulish', sans-serif;
+    outline: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+button {
+    width: 80%;
+    padding: 12px;
+    border-radius: 25px;
+    border: none;
+    background: var(--white);
+    color: var(--red);
+    cursor: pointer;
+    margin-top: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    font-family: 'Mulish', sans-serif;
+    transition: transform 0.15s ease, background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+button:hover {
+    background: var(--dark-red);
+    color: var(--white);
+    transform: scale(1.03);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+#error {
+    color: var(--yellow);
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+#hint1, #hint2 {
+    margin-top: 10px;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+#message {
+    margin-top: 20px;
+    font-size: 20px;
+    min-height: 60px;
+    white-space: pre-line;
+    line-height: 1.7;
+}
+
+#greetingsList {
+    text-align: left;
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 10px 20px;
+    line-height: 1.9;
+    font-size: 16px;
+}
+
+#surpriseBtn {
+    transition: opacity 0.6s ease, transform 0.3s ease;
+}
+
+/* ===== FAV FRIEND SCREEN ===== */
+#favFriendScreen {
+    background: linear-gradient(135deg, #ff0000, #cc0000);
+    color: var(--white);
+    border-radius: 15px;
+    padding: 40px 20px;
+    position: relative; /* FIX: needed for absolute No button */
+    overflow: hidden;
+    min-height: 280px;
+}
+
+#favFriendScreen .btn-group {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+#favFriendScreen #yesBtn {
+    width: auto;
+    padding: 12px 30px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 25px;
+    border: none;
+    background: var(--white);
+    color: var(--dark-red);
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.3s ease, color 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+#favFriendScreen #yesBtn:hover {
+    background: var(--dark-red);
+    color: var(--white);
+    transform: scale(1.05);
+}
+
+/* No button — styled like Yes but absolutely positioned and dodges */
+#favFriendScreen #noBtn {
+    width: auto;
+    padding: 12px 30px;
+    font-size: 16px;
+    border-radius: 25px;
+    border: none;
+    background: var(--white);
+    color: var(--dark-red);
+    cursor: pointer;
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    font-family: 'Mulish', sans-serif;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    transition: left 0.25s ease, top 0.25s ease;
+}
+
+/* Shake animation for wrong password */
+@keyframes shake {
+    0%   { transform: translateX(0); }
+    20%  { transform: translateX(-10px); }
+    40%  { transform: translateX(10px); }
+    60%  { transform: translateX(-8px); }
+    80%  { transform: translateX(8px); }
+    100% { transform: translateX(0); }
+}
+
+.shake {
+    animation: shake 0.4s ease;
+}
+
+/* Confetti canvas fix */
+canvas {
+    pointer-events: none;
+}
+
+/* ===== CAKE & CANDLE ANIMATIONS ===== */
+@keyframes flicker {
+    0%,100% { transform: scaleY(1) scaleX(1) translateY(0); opacity: 1; }
+    25%      { transform: scaleY(1.1) scaleX(0.9) translateY(-1px); opacity: 0.95; }
+    50%      { transform: scaleY(0.92) scaleX(1.1) translateY(1px); opacity: 0.9; }
+    75%      { transform: scaleY(1.08) scaleX(0.95) translateY(-1px); opacity: 1; }
+}
+
+.flame { animation: flicker 0.6s ease-in-out infinite; transform-origin: center bottom; }
+#flame2 { animation-duration: 0.5s; animation-delay: 0.1s; }
+#flame3 { animation-duration: 0.7s; animation-delay: 0.2s; }
+
+@keyframes smokeRise {
+    0%   { opacity: 0.6; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-20px) scale(2); }
+}
+.smoke-anim { animation: smokeRise 1.5s ease-out forwards; }
+
+/* ===== PARTY LIGHTS ===== */
+@keyframes partyBg {
+    0%   { background: linear-gradient(135deg, #ff4c4c, #ff7f7f); }
+    16%  { background: linear-gradient(135deg, #ff6600, #ffaa00); }
+    33%  { background: linear-gradient(135deg, #33cc33, #66ff66); }
+    50%  { background: linear-gradient(135deg, #3399ff, #66ccff); }
+    66%  { background: linear-gradient(135deg, #9933ff, #cc66ff); }
+    83%  { background: linear-gradient(135deg, #ff3399, #ff66cc); }
+    100% { background: linear-gradient(135deg, #ff4c4c, #ff7f7f); }
+}
+
+body.party-mode {
+    animation: partyBg 1.2s steps(1) infinite;
+}
+
+@keyframes lightBulbPop {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%     { opacity: 0.3; transform: scale(0.85); }
+}
+
+.party-bulb {
+    display: inline-block;
+    font-size: 28px;
+    animation: lightBulbPop 0.6s ease-in-out infinite;
+}
+.party-bulb:nth-child(2) { animation-delay: 0.1s; }
+.party-bulb:nth-child(3) { animation-delay: 0.2s; }
+.party-bulb:nth-child(4) { animation-delay: 0.3s; }
+.party-bulb:nth-child(5) { animation-delay: 0.4s; }
+.party-bulb:nth-child(6) { animation-delay: 0.5s; }
+
+#partyLightsRow {
+    margin: 14px 0 4px;
+    letter-spacing: 4px;
+}
+
+/* ===== LETTER SCREEN ===== */
+#letterScreen {
+    display: none;
+}
+
+/* Flying envelope animation */
+@keyframes flyIn {
+    0%   { transform: translate(-120vw, 60px) rotate(-15deg) scale(0.6); opacity: 0; }
+    60%  { transform: translate(10px, -10px) rotate(3deg) scale(1.05); opacity: 1; }
+    80%  { transform: translate(-6px, 4px) rotate(-1deg) scale(0.98); }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+}
+
+@keyframes float {
+    0%,100% { transform: translateY(0px) rotate(0deg); }
+    50%      { transform: translateY(-8px) rotate(1deg); }
+}
+
+.envelope-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.envelope {
+    position: relative;
+    width: 240px;
+    height: 160px;
+    cursor: pointer;
+    animation: flyIn 1.2s cubic-bezier(0.22,1,0.36,1) forwards,
+               float 3s ease-in-out 1.3s infinite;
+    filter: drop-shadow(0 12px 24px rgba(0,0,0,0.25));
+}
+
+.envelope.opened {
+    animation: none;
+    transform: scale(0.85);
+    opacity: 0;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+/* Envelope body */
+.env-body {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 240px; height: 130px;
+    background: linear-gradient(160deg, #fff0f5, #ffe0ec);
+    border-radius: 4px 4px 10px 10px;
+    border: 2px solid #ffb3cc;
+}
+
+/* Envelope flap (top triangle) */
+.env-flap {
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 120px solid transparent;
+    border-right: 120px solid transparent;
+    border-top: 80px solid #ffcce0;
+    transform-origin: top center;
+    transition: transform 0.5s ease;
+    z-index: 2;
+}
+
+.envelope.open-flap .env-flap {
+    transform: rotateX(180deg);
+}
+
+/* Envelope bottom fold lines */
+.env-left-fold {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 120px solid #ffb3cc;
+    border-top: 70px solid transparent;
+    border-radius: 0 0 0 10px;
+    opacity: 0.4;
+}
+.env-right-fold {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 0; height: 0;
+    border-right: 120px solid #ffb3cc;
+    border-top: 70px solid transparent;
+    border-radius: 0 0 10px 0;
+    opacity: 0.4;
+}
+
+/* Heart seal */
+.env-seal {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 28px;
+    z-index: 3;
+    transition: opacity 0.3s ease;
+}
+
+/* Open button */
+#openLetterBtn {
+    width: auto;
+    padding: 12px 32px;
+    margin-top: 24px;
+    font-size: 16px;
+    display: none;
+}
+
+/* Letter paper */
+#letterPaper {
+    display: none;
+    background: linear-gradient(160deg, #fffaf0, #fff5f8);
+    border-radius: 12px;
+    border: 1.5px solid #ffccdd;
+    padding: 32px 28px;
+    max-width: 520px;
+    margin: 20px auto 0;
+    text-align: left;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    animation: fadeUp 0.6s ease forwards;
+    color: #3a1a2a;
+    line-height: 1.9;
+    font-size: 15px;
+    position: relative;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+#letterPaper h2 {
+    font-family: 'Righteous', cursive;
+    font-size: 22px;
+    color: #cc0044;
+    text-align: center;
+    margin: 0 0 20px;
+    border-bottom: 1.5px dashed #ffb3cc;
+    padding-bottom: 12px;
+}
+
+#letterPaper p {
+    margin: 0 0 16px;
+    color: #4a2535;
+}
+
+.letter-sign {
+    text-align: right;
+    font-style: italic;
+    color: #cc0044;
+    font-size: 16px;
+    margin-top: 20px;
+    font-weight: 700;
+}
+
+/* Decorative hearts on letter */
+.letter-deco {
+    position: absolute;
+    font-size: 18px;
+    opacity: 0.18;
+}
+
+#closeLetter {
+    width: auto;
+    padding: 10px 24px;
+    margin-top: 20px;
+    font-size: 14px;
+    background: #ffccdd;
+    color: #cc0044;
+}
+#closeLetter:hover {
+    background: #cc0044;
+    color: white;
+}
+#videoScreen {
+    display: none;
+}
+
+.video-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    margin: 20px auto 0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    background: #000;
+    cursor: pointer;
+    min-height: 280px;
+}
+
+.video-wrapper video {
+    width: 100%;
+    display: block;
+    border-radius: 18px;
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Custom play button overlay */
+.play-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.45);
+    border-radius: 18px;
+    transition: background 0.3s ease, opacity 0.3s ease;
+    z-index: 2;
+}
+
+.play-overlay:hover {
+    background: rgba(0,0,0,0.5);
+}
+
+.play-btn-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.play-overlay:hover .play-btn-circle {
+    transform: scale(1.1);
+    box-shadow: 0 6px 28px rgba(0,0,0,0.5);
+}
+
+/* Triangle play icon */
+.play-btn-circle::after {
+    content: "";
+    display: block;
+    width: 0;
+    height: 0;
+    border-top: 14px solid transparent;
+    border-bottom: 14px solid transparent;
+    border-left: 24px solid var(--red);
+    margin-left: 5px;
+}
+
+/* Hide overlay when playing */
+.play-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#skipVideoBtn {
+    margin-top: 18px;
+    width: auto;
+    padding: 10px 28px;
+    font-size: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HI SCREEN -->
+<div class="container" id="hiScreen">
+    <h1>Hi Venna, I have something to show u 🙂</h1>
+    <button id="nextBtn" style="display:none;">Next ➜</button>
+</div>
+
+<!-- PSYCHO VERIFY -->
+<div class="container" id="robotScreen">
+    <h1>🤖 Verify You're Not a Human</h1>
+    <button id="verifyBtn">I am psycho ✅</button>
+</div>
+
+<!-- PASSWORD SCREEN -->
+<div class="container" id="loginScreen">
+    <h1>🔐 Enter the Secret Password 🎀</h1>
+    <input type="password" id="password" placeholder="Enter password">
+    <button id="unlockBtn">Unlock 🎁</button>
+    <!-- FIX: unique IDs for both hints -->
+    <div id="hint1">Hint: Nee oru ? 😉</div>
+    <div id="hint2">Hint: Starts with "P" ends with "m" 😉</div>
+    <div id="error"></div>
+</div>
+
+<!-- NOTHING SCREEN -->
+<div class="container" id="nothingScreen">
+    <h1 id="nothingText">Nothing here 🙂</h1>
+</div>
+
+<!-- SOMETHING SCREEN -->
+<div class="container" id="somethingScreen">
+    <h1>Ok… something here for you 😏✨</h1>
+    <button id="continueBtn">Continue ➜</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="container" id="quizScreen">
+    <h1>Answer 3 out of 5 Questions to move on 💖</h1>
+    <div id="quizArea">
+        <h2 id="question"></h2>
+        <input type="text" id="answer" placeholder="Your answer here">
+        <button id="submitAnswer">Submit</button>
+        <div id="quizMsg" style="margin-top:10px; font-size:18px; min-height:28px;"></div>
+    </div>
+    <div id="progress" style="margin-top:12px; font-size:15px; opacity:0.85;"></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container" id="mainContent">
+    <div id="surpriseBtnWrap">
+        <button id="surpriseBtn">Click for Surprise 💖</button>
+    </div>
+
+    <!-- CAKE SECTION (hidden until surprise clicked) -->
+    <div id="cakeSection" style="display:none; text-align:center;">
+        <div id="messageText" style="font-size:20px; white-space:pre-line; line-height:1.7; margin-bottom:20px;"></div>
+
+        <!-- SVG Cake -->
+        <svg id="cakeSvg" viewBox="0 0 300 280" width="100%" style="max-width:320px; margin:0 auto; display:block;">
+
+            <!-- Candles -->
+            <g id="candlesGroup">
+                <!-- Candle 1 -->
+                <rect x="80" y="68" width="14" height="38" rx="3" fill="#ff99cc"/>
+                <ellipse cx="87" cy="68" rx="7" ry="4" fill="#ffb3d9"/>
+                <!-- Flame 1 -->
+                <g class="flame" id="flame1">
+                    <ellipse cx="87" cy="58" rx="5" ry="9" fill="#FFD700" opacity="0.9"/>
+                    <ellipse cx="87" cy="60" rx="3" ry="6" fill="#FF6600"/>
+                    <ellipse cx="87" cy="62" rx="1.5" ry="3" fill="#fff" opacity="0.7"/>
+                </g>
+
+                <!-- Candle 2 -->
+                <rect x="143" y="55" width="14" height="45" rx="3" fill="#99ccff"/>
+                <ellipse cx="150" cy="55" rx="7" ry="4" fill="#b3d9ff"/>
+                <!-- Flame 2 -->
+                <g class="flame" id="flame2">
+                    <ellipse cx="150" cy="44" rx="5" ry="9" fill="#FFD700" opacity="0.9"/>
+                    <ellipse cx="150" cy="46" rx="3" ry="6" fill="#FF6600"/>
+                    <ellipse cx="150" cy="48" rx="1.5" ry="3" fill="#fff" opacity="0.7"/>
+                </g>
+
+                <!-- Candle 3 -->
+                <rect x="206" y="68" width="14" height="38" rx="3" fill="#99ffcc"/>
+                <ellipse cx="213" cy="68" rx="7" ry="4" fill="#b3ffd9"/>
+                <!-- Flame 3 -->
+                <g class="flame" id="flame3">
+                    <ellipse cx="213" cy="58" rx="5" ry="9" fill="#FFD700" opacity="0.9"/>
+                    <ellipse cx="213" cy="60" rx="3" ry="6" fill="#FF6600"/>
+                    <ellipse cx="213" cy="62" rx="1.5" ry="3" fill="#fff" opacity="0.7"/>
+                </g>
+            </g>
+
+            <!-- Smoke (hidden until blown) -->
+            <g id="smokeGroup" opacity="0">
+                <ellipse cx="87"  cy="52" rx="4" ry="6" fill="white" opacity="0.5"/>
+                <ellipse cx="150" cy="38" rx="4" ry="6" fill="white" opacity="0.5"/>
+                <ellipse cx="213" cy="52" rx="4" ry="6" fill="white" opacity="0.5"/>
+            </g>
+
+            <!-- Top tier -->
+            <rect x="60" y="100" width="180" height="55" rx="12" fill="#ff6699"/>
+            <rect x="60" y="100" width="180" height="14" rx="6" fill="#ff3377"/>
+            <!-- Dots decoration top tier -->
+            <circle cx="100" cy="130" r="5" fill="white" opacity="0.7"/>
+            <circle cx="130" cy="122" r="4" fill="#ffe066" opacity="0.8"/>
+            <circle cx="160" cy="130" r="5" fill="white" opacity="0.7"/>
+            <circle cx="190" cy="122" r="4" fill="#ffe066" opacity="0.8"/>
+            <circle cx="220" cy="130" r="5" fill="white" opacity="0.7"/>
+
+            <!-- Middle tier -->
+            <rect x="40" y="155" width="220" height="60" rx="12" fill="#ff99cc"/>
+            <rect x="40" y="155" width="220" height="14" rx="6" fill="#ff6699"/>
+            <!-- Dots decoration middle tier -->
+            <circle cx="80"  cy="186" r="5" fill="white" opacity="0.7"/>
+            <circle cx="115" cy="178" r="4" fill="#ffe066" opacity="0.8"/>
+            <circle cx="150" cy="186" r="5" fill="white" opacity="0.7"/>
+            <circle cx="185" cy="178" r="4" fill="#ffe066" opacity="0.8"/>
+            <circle cx="220" cy="186" r="5" fill="white" opacity="0.7"/>
+
+            <!-- Bottom tier -->
+            <rect x="20" y="215" width="260" height="55" rx="12" fill="#ffb3d9"/>
+            <rect x="20" y="215" width="260" height="14" rx="6" fill="#ff99cc"/>
+            <!-- Dots decoration bottom tier -->
+            <circle cx="60"  cy="246" r="5" fill="white" opacity="0.7"/>
+            <circle cx="95"  cy="238" r="4" fill="#ffe066" opacity="0.8"/>
+            <circle cx="130" cy="246" r="5" fill="white" opacity="0.7"/>
+            <circle cx="165" cy="238" r="4" fill="#ffe066" opacity="0.8"/>
+            <circle cx="200" cy="246" r="5" fill="white" opacity="0.7"/>
+            <circle cx="235" cy="246" r="5" fill="white" opacity="0.7"/>
+
+            <!-- Plate -->
+            <ellipse cx="150" cy="270" rx="140" ry="10" fill="#e0e0e0" opacity="0.5"/>
+        </svg>
+
+        <!-- Buttons -->
+        <div id="cakeButtons" style="margin-top:18px;">
+            <button id="blowBtn" style="width:auto; padding:12px 28px; margin:6px;">💨 Blow the Candles</button>
+            <button id="lightsBtn" style="width:auto; padding:12px 28px; margin:6px; display:none;">🎉 Party Lights!</button>
+        </div>
+        <div id="blowMsg" style="font-size:18px; margin-top:12px; min-height:28px;"></div>
+        <button id="cakeNextBtn" style="width:auto; padding:12px 28px; margin-top:16px; display:none;">Next ➜</button>
+    </div>
+
+    <div id="message"></div>
+</div>
+
+<!-- VIDEO SCREEN -->
+<div class="container" id="videoScreen">
+    <h1>A little something for you 🎬💖</h1>
+    <div class="video-wrapper" id="videoWrapper">
+        <!-- ⬇️ Change "birthday.mp4" to your actual video filename -->
+        <video id="birthdayVideo" preload="metadata" playsinline>
+            <source src="birthday.mp4" type="video/mp4">
+            Your browser does not support video.
+        </video>
+        <div class="play-overlay" id="playOverlay">
+            <div class="play-btn-circle"></div>
+        </div>
+    </div>
+    <button id="skipVideoBtn">Next ➜</button>
+</div>
+
+<!-- FINAL TEXT PAGE -->
+<div class="container" id="textPageScreen" style="background:#cc0000; color:#fff; border-radius:15px;">
+    <h1>Just for You ✨💖</h1>
+    <div id="greetingsList">
+        <p>Tamil: "பிறந்தநாள் வாழ்த்துக்கள்"</p>
+        <p>Spanish: "Feliz cumpleaños"</p>
+        <p>French: "Joyeux anniversaire"</p>
+        <p>German: "Herzlichen Glückwunsch zum Geburtstag"</p>
+        <p>Italian: "Buon compleanno"</p>
+        <p>Portuguese: "Feliz aniversário"</p>
+        <p>Chinese: "生日快乐"</p>
+        <p>Arabic: "عيد ميلاد سعيد"</p>
+        <p>Russian: "С днем рождения"</p>
+        <p>Japanese: "お誕生日おめでとうございます"</p>
+        <p>Korean: "생일 축하합니다"</p>
+        <p>Hindi: "जन्मदिन की शुभकामनाएं"</p>
+        <p>English: "Happy birthday"</p>
+        <p>Telugu: "జన్మదిన శుభాకాంక్షలు"</p>
+        <p>Malayalam: "ജന്മദിനാശംസകൾ"</p>
+        <p>Urdu: "سالگرہ مبارک"</p>
+        <p>Persian: "تولدت مبارک"</p>
+        <p>Vietnamese: "Chúc mừng sinh nhật"</p>
+    </div>
+    <p style="margin-top: 20px; font-size:18px;">– With love 💌</p>
+</div>
+
+<!-- LETTER SCREEN -->
+<div class="container" id="letterScreen">
+    <h1>💌 Something From the Heart</h1>
+
+    <div class="envelope-wrap">
+        <div class="envelope" id="envelope">
+            <div class="env-flap"></div>
+            <div class="env-body">
+                <div class="env-left-fold"></div>
+                <div class="env-right-fold"></div>
+            </div>
+            <div class="env-seal">💗</div>
+        </div>
+        <button id="openLetterBtn">Open 💌</button>
+    </div>
+
+    <!-- Letter Paper -->
+    <div id="letterPaper">
+        <span class="letter-deco" style="top:12px; left:16px;">💕</span>
+        <span class="letter-deco" style="top:12px; right:16px;">🌸</span>
+        <span class="letter-deco" style="bottom:12px; left:16px;">🌸</span>
+        <span class="letter-deco" style="bottom:12px; right:16px;">💕</span>
+
+        <h2>A Message From the Heart 💖</h2>
+
+        <p>Hi Paithiyam, finally the day has arrived. Happy happy birthday madam! 🎂</p>
+
+        <p>I have been waiting for this day for so long to celebrate your birthday. Because it is not a normal day — it's the day the moon came to the earth. 🌙✨</p>
+
+        <p>You are so special to me. You are the most important person in my life. You are such a cute and angry monkey 🐒💕. I am a special person because I have you in my life. You gave me happiness, care, support, entertainment and so much more. Thank you for coming into my life and changing it. 🙏💖</p>
+
+        <p>I know you are suffering in life — but the day will come when there will be a smile on your face and you'll have everything you want and deserve. That moment is not far away. You can change your life, I know you will. 💪</p>
+
+        <p>I want to see you win in life. I want to see a smile on your face every single day. 😊🌟</p>
+
+        <div class="letter-sign">— With all my love 💌</div>
+
+        <div style="text-align:center; margin-top:20px;">
+            <button id="closeLetter">Close 💌</button>
+        </div>
+    </div>
+</div>
+
+<!-- Confetti Library -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
